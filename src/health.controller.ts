@@ -1,0 +1,21 @@
+import { Controller, Get, Inject } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
+import { APP_INFO, type AppInfo } from './app-info.js';
+import { Public } from './auth/public.decorator.js';
+
+@Controller('health')
+@ApiExcludeController()
+export class HealthController {
+  constructor(@Inject(APP_INFO) private readonly info: AppInfo) {}
+
+  @Public()
+  @Get()
+  check() {
+    return {
+      status: 'ok',
+      name: this.info.name,
+      version: this.info.version,
+      uptime: Math.round((Date.now() - this.info.startedAt.getTime()) / 1000),
+    };
+  }
+}
